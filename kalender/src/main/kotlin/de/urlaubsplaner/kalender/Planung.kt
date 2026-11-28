@@ -59,6 +59,22 @@ object Planung {
             offeneEintraege = eintraege.count { it.abdeckung == Abdeckung.OFFEN && it.tage != 0 },
         )
 
+    /**
+     * Behält nur Einträge des Planungsjahres (oder ohne Datum). Ein Eintrag, der
+     * über den Jahreswechsel hinausreicht, wird am 31.12. abgeschnitten.
+     * Liefert die übernommenen Einträge und die Zahl der übersprungenen.
+     */
+    fun nurJahr(eintraege: List<Eintrag>, jahr: Int): Pair<List<Eintrag>, Int> {
+        val jahresende = LocalDate.of(jahr, 12, 31)
+        val behalten = eintraege.mapNotNull { e ->
+            val von = e.von ?: return@mapNotNull e
+            if (von.year != jahr) return@mapNotNull null
+            val bis = e.bis
+            if (bis != null && bis.isAfter(jahresende)) e.copy(bis = jahresende) else e
+        }
+        return behalten to (eintraege.size - behalten.size)
+    }
+
     /** Chronologisch, Einträge ohne Datum am Ende (alphabetisch). */
     fun sortiert(eintraege: List<Eintrag>): List<Eintrag> =
         eintraege.sortedWith(

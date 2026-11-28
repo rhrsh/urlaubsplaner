@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import de.urlaubsplaner.app.PLANUNGSJAHR
 import de.urlaubsplaner.kalender.Abdeckung
 import de.urlaubsplaner.kalender.Eintrag
 import de.urlaubsplaner.kalender.FeiertageHessen
@@ -50,7 +51,6 @@ import de.urlaubsplaner.kalender.Planung
 import de.urlaubsplaner.kalender.SchulferienHessen
 import java.time.LocalDate
 
-const val PLANUNGSJAHR = 2027
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

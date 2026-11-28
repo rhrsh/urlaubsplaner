@@ -9,6 +9,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 
+const val PLANUNGSJAHR = 2027
+
+data class ImportVorschau(val daten: Daten, val uebersprungen: Int)
+
 class PlanViewModel(app: Application) : AndroidViewModel(app) {
 
     private val speicher = Speicher(File(app.filesDir, "planung.json"))
@@ -41,8 +45,15 @@ class PlanViewModel(app: Application) : AndroidViewModel(app) {
 
     fun exportJson(): String = Speicher.zuJson(_daten.value)
 
-    /** Prüft eine Sicherung, ohne sie zu übernehmen. Null, wenn ungültig. */
-    fun pruefeImport(text: String): Daten? = runCatching { Speicher.ausJson(text) }.getOrNull()
+    /**
+     * Prüft eine Sicherung, ohne sie zu übernehmen. Null, wenn ungültig.
+     * Es werden nur Einträge des Planungsjahres übernommen.
+     */
+    fun pruefeImport(text: String): ImportVorschau? = runCatching {
+        val daten = Speicher.ausJson(text)
+        val (eintraege, uebersprungen) = Planung.nurJahr(daten.eintraege, PLANUNGSJAHR)
+        ImportVorschau(daten.copy(eintraege = eintraege.map(Planung::bereinigt)), uebersprungen)
+    }.getOrNull()
 
     fun uebernimm(daten: Daten) {
         aendern(daten)

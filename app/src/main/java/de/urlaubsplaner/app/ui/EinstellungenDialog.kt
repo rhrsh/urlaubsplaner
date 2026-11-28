@@ -24,14 +24,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import de.urlaubsplaner.app.Daten
+import de.urlaubsplaner.app.ImportVorschau
+import de.urlaubsplaner.app.PLANUNGSJAHR
 import de.urlaubsplaner.app.PlanViewModel
 
 @Composable
 fun EinstellungenDialog(vm: PlanViewModel, anspruch: Int, onSchliessen: () -> Unit) {
     val context = LocalContext.current
     var text by remember { mutableStateOf(anspruch.toString()) }
-    var importKandidat by remember { mutableStateOf<Daten?>(null) }
+    var importKandidat by remember { mutableStateOf<ImportVorschau?>(null) }
 
     val exportStarter = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
@@ -70,7 +71,7 @@ fun EinstellungenDialog(vm: PlanViewModel, anspruch: Int, onSchliessen: () -> Un
                 OutlinedTextField(
                     value = text,
                     onValueChange = { neu -> text = neu.filter(Char::isDigit).take(3) },
-                    label = { Text("Urlaubsanspruch 2027 (Tage)") },
+                    label = { Text("Urlaubsanspruch $PLANUNGSJAHR (Tage)") },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth(),
@@ -92,23 +93,34 @@ fun EinstellungenDialog(vm: PlanViewModel, anspruch: Int, onSchliessen: () -> Un
                 OutlinedButton(
                     onClick = { importStarter.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) },
                     modifier = Modifier.fillMaxWidth(),
-                ) { Text("Wiederherstellen (Import)") }
+                ) { Text("Importieren / Wiederherstellen") }
             }
         },
         confirmButton = { TextButton(onClick = ::uebernehmenUndSchliessen) { Text("Fertig") } },
     )
 
-    importKandidat?.let { daten ->
+    importKandidat?.let { vorschau ->
+        val daten = vorschau.daten
+        val hinweis = if (vorschau.uebersprungen > 0) {
+            "\n\n${vorschau.uebersprungen} Einträge außerhalb von $PLANUNGSJAHR werden übersprungen."
+        } else {
+            ""
+        }
         AlertDialog(
             onDismissRequest = { importKandidat = null },
-            title = { Text("Sicherung wiederherstellen?") },
-            text = { Text("Die Sicherung enthält ${daten.eintraege.size} Einträge. Dein aktueller Stand wird dabei ersetzt.") },
+            title = { Text("Daten importieren?") },
+            text = {
+                Text(
+                    "${daten.eintraege.size} Einträge für $PLANUNGSJAHR, Urlaubsanspruch ${daten.anspruch} Tage. " +
+                        "Dein aktueller Stand wird dabei ersetzt.$hinweis",
+                )
+            },
             confirmButton = {
                 TextButton(onClick = {
                     vm.uebernimm(daten)
                     text = daten.anspruch.toString()
                     importKandidat = null
-                    Toast.makeText(context, "Wiederhergestellt", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Importiert", Toast.LENGTH_SHORT).show()
                 }) { Text("Ersetzen") }
             },
             dismissButton = { TextButton(onClick = { importKandidat = null }) { Text("Abbrechen") } },

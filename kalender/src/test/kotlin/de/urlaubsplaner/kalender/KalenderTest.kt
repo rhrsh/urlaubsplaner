@@ -100,4 +100,18 @@ class KalenderTest {
         )
         assertEquals(listOf("Ostern", "Sommer", "Ohne"), Planung.sortiert(liste).map { it.titel })
     }
+
+    @Test
+    fun importNurPlanungsjahr() {
+        val liste = listOf(
+            Eintrag("1", "Ohne Datum"),
+            Eintrag("2", "2027", d(7, 5)),
+            Eintrag("3", "2026", d(7, 5, 2026)),
+            Eintrag("4", "Jahreswechsel", d(28, 12), d(3, 1, 2028)),
+        )
+        val (behalten, uebersprungen) = Planung.nurJahr(liste, 2027)
+        assertEquals(listOf("1", "2", "4"), behalten.map { it.id })
+        assertEquals(1, uebersprungen)
+        assertEquals(d(31, 12), behalten.last().bis)
+    }
 }

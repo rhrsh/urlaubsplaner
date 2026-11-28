@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.urlaubsplaner.app.PlanViewModel
+import de.urlaubsplaner.app.PLANUNGSJAHR
 import de.urlaubsplaner.kalender.Abdeckung
 import de.urlaubsplaner.kalender.Eintrag
 import de.urlaubsplaner.kalender.Planung

@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.urlaubsplaner.app.PLANUNGSJAHR
 import de.urlaubsplaner.kalender.Arbeitstage
 import de.urlaubsplaner.kalender.Brueckentag
 import de.urlaubsplaner.kalender.Brueckentage
