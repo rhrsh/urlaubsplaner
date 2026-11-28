@@ -4,184 +4,142 @@ Stand: November 2026 · Planungsjahr: 2027
 
 ## 1. Ziel
 
-Eine persönliche Android-App, mit der das Urlaubsjahr geplant wird. Ausgangspunkt
-sind nicht die verfügbaren Urlaubstage, sondern die Tage, an denen man frei haben
-möchte oder muss. Für jeden dieser Tage wird später entschieden, ob er mit Urlaub
-oder mit Saldoabbau (Überstunden) abgedeckt wird.
+Eine persönliche Android-App, die das Urlaubsjahr als **eine Liste** plant –
+wie eine Tabelle, nur mit automatischer Tagesberechnung.
 
-Die App ist ein reines Planungswerkzeug. Es gibt keine Genehmigungen, keine
-Konten und keinen Server.
+Ablauf:
+1. Freie Tage oder Zeiträume in die Liste eintragen (geplant oder nur angedacht).
+2. Später zu jedem Eintrag festlegen, ob er mit **Urlaub** oder **Saldo**
+   abgedeckt wird – oder ohne Angabe bleibt (z. B. wenn jemand anderes den Tag
+   übernimmt).
+3. Oben steht immer, wie viel Urlaub und Saldo verplant ist.
+
+Reines Planungswerkzeug: keine Genehmigungen, keine Konten, kein Server.
 
 ## 2. Rahmenbedingungen
 
 | Punkt | Festlegung |
 |---|---|
 | Plattform | Native Android-App, optimiert für Google Pixel 10 |
-| Technik | Kotlin, Jetpack Compose, Material 3 (dynamische Farben) |
-| Datenhaltung | Lokal auf dem Gerät (Room-Datenbank), kein Server, kein Konto |
-| Verteilung | APK, gebaut per GitHub Actions, manuell installiert (kein Play Store) |
+| Technik | Kotlin, Jetpack Compose, Material 3 |
+| Datenhaltung | Nur lokal auf dem Gerät (Room-Datenbank) |
+| Verteilung | APK, gebaut per GitHub Actions, manuell installiert |
 | Bundesland | Hessen, fest hinterlegt |
-| Planungsjahr | 2027 (weitere Jahre später möglich) |
+| Planungsjahr | 2027 |
 | Sprache | Deutsch |
 
-## 3. Datenschutz-Grundsatz
+## 3. Datenschutz
 
 **Persönliche Daten landen niemals im Git-Repository.**
 
-- Im Repository liegen nur Code, öffentliche Kalenderdaten (Feiertage,
-  Schulferien) und diese Dokumentation.
-- Einträge, Einstellungen und Saldo-Stände existieren nur auf dem Handy.
-- Exporte/Backups werden vom Nutzer lokal gespeichert, nie im Repo.
-- Testdaten und Beispiele im Code sind frei erfunden und neutral
-  (z. B. „Sommerurlaub“, „Kita geschlossen“), keine echten Namen oder Pläne.
-- `.gitignore` schließt Exportdateien und Tabellen (`*.xlsx`, `*.csv`,
-  Backup-Dateien) aus.
+- Im Repo: nur Code, öffentliche Kalenderdaten (Feiertage, Schulferien) und Doku.
+- Einträge und Einstellungen existieren nur auf dem Handy.
+- Exporte speichert der Nutzer selbst, nie im Repo.
+- Beispiele und Testdaten im Code sind erfunden und neutral.
+- `.gitignore` schließt Tabellen- und Exportdateien aus.
 
-## 4. Begriffe
+## 4. Die Liste
 
-**Eintrag** – ein geplanter freier Tag oder Zeitraum, z. B. ein Urlaub, ein
-Brückentag, ein Konzeptionstag der Kita oder eine Schließzeit.
+### 4.1 Felder eines Eintrags
 
-**Status** des Eintrags – wie sicher der Eintrag ist:
-- **Offen**: noch unsicher, eine Idee
-- **Fix**: steht fest
-
-**Abdeckung** – pro Arbeitstag eines Eintrags:
-- **Urlaub** (1 Tag)
-- **Halber Urlaub** (0,5 Tage; der Rest des Tages ist nicht Teil der Planung)
-- **Saldo** (8 Stunden)
-- **Ungeklärt**: es steht fest, dass der Tag frei sein muss, aber noch nicht, womit
-
-> Status und Abdeckung sind unabhängig: Ein Eintrag kann *Fix* sein und trotzdem
-> *ungeklärte* Tage haben (z. B. ein feststehender Konzeptionstag, bei dem
-> Urlaub oder Saldo noch offen ist).
-
-**Arbeitstag** – Montag bis Freitag, sofern kein gesetzlicher Feiertag in Hessen.
-
-## 5. Funktionen
-
-### 5.1 Einträge
-
-Felder:
-
-| Feld | Pflicht | Beschreibung |
+| Feld | Pflicht | Werte |
 |---|---|---|
 | Titel | ja | Freitext |
-| Von / Bis | nein | Ein Tag oder Zeitraum. Ohne Datum ist der Eintrag ein Merkposten. |
-| Geschätzte Tage | nein | Nur für Einträge ohne Datum; fließt in die Planung ein. |
-| Status | ja | Offen oder Fix (Standard: Offen) |
-| Abdeckung | – | Pro Arbeitstag, siehe Abschnitt 4 |
+| Von / Bis | nein | Ein Tag oder Zeitraum. Darf leer bleiben, solange das Datum noch nicht feststeht. |
+| Tage | – | Automatisch berechnet aus Von/Bis. Ohne Datum: von Hand schätzbar. |
+| Status | ja | **Offen** (angedacht) oder **Fix** (steht fest). Standard: Offen |
+| Abdeckung | nein | **Urlaub**, **Saldo** oder leer |
 | Notiz | nein | Freitext |
 
-Verhalten:
-- Die Zahl der Arbeitstage wird automatisch berechnet: Wochenenden und
-  hessische Feiertage zählen nicht. Ein Zeitraum, der nur aus Feiertagen und
-  Wochenende besteht, kostet 0 Tage.
-- Abdeckung lässt sich für den ganzen Eintrag auf einmal setzen
-  („alles Urlaub“, „alles Saldo“) oder für jeden Tag einzeln.
-- Neue Tage starten mit der Abdeckung *Ungeklärt*.
-- Bei Merkposten ohne Datum gelten die geschätzten Tage als *Ungeklärt*.
-- Überschneiden sich zwei Einträge, wird ein Hinweis angezeigt; ein Tag wird
-  nicht doppelt gezählt.
+### 4.2 Tagesberechnung
 
-### 5.2 Übersicht (Startbildschirm)
+- Gezählt werden Montag bis Freitag.
+- Gesetzliche Feiertage in Hessen werden automatisch abgezogen.
+- Beispiel: Ein Zeitraum von Karfreitag bis Ostermontag kostet 0 Tage.
 
-Oben ein kompakter Kopfbereich:
+### 4.3 Abdeckung
 
-- **Urlaub**: Anspruch 30 · verplant · Rest
-  (getrennt nach Fix und Offen, z. B. „22 fix + 8 offen von 30“)
-- **Saldo**: verplante Tage und Stunden (Tage × 8 h)
-- **Ungeklärt**: Anzahl der Tage, für die noch keine Abdeckung gewählt ist
-- Warnung, wenn mehr Urlaub verplant ist als Anspruch vorhanden
+- Die Abdeckung gilt für den ganzen Eintrag.
+- **Urlaub**: Die Tage zählen gegen den Urlaubsanspruch.
+- **Saldo**: Die Tage zählen als Saldoabbau (Tage × 8 h).
+- **Leer**: Der Eintrag zählt nirgends mit. Passt für noch nicht entschiedene
+  Einträge oder für Tage, die jemand anderes abdeckt.
 
-Darunter die **Liste** aller Einträge, chronologisch; Merkposten ohne Datum
-stehen in einem eigenen Abschnitt oben oder unten. Pro Eintrag sichtbar: Titel,
-Zeitraum, Arbeitstage, Status und eine farbige Aufteilung der Abdeckung.
+### 4.4 Darstellung
 
-Filter: alle · nur Offen · nur mit ungeklärten Tagen.
+- Chronologisch sortiert; Einträge ohne Datum stehen am Ende.
+- Pro Zeile: Titel, Zeitraum, Tage, Status, Abdeckung.
+- Status *Offen* wird optisch dezenter dargestellt als *Fix*.
 
-### 5.3 Jahreskalender
+## 5. Kopfbereich über der Liste
 
-- Monatsansicht, wischbar durch das Jahr 2027
-- Hintergrund: Schulferien Hessen (dezent eingefärbt)
+| Anzeige | Beispiel |
+|---|---|
+| Urlaub | „24 von 30 verplant · 6 übrig“ (davon x Fix, y Offen) |
+| Saldo | „3 Tage · 24 h“ |
+| Ohne Abdeckung | „2 Einträge ohne Angabe“ |
+
+Warnung, wenn mehr Urlaub verplant ist als der Anspruch hergibt.
+
+## 6. Kalender (Zusatzansicht)
+
+- Monatsansicht, durch 2027 wischbar
+- Schulferien Hessen als dezenter Hintergrund
 - Feiertage Hessen markiert
-- Eigene Einträge farbig nach Abdeckung; Status *Offen* z. B. gestrichelt
-- Tipp auf einen freien Tag: neuen Eintrag für diesen Tag anlegen
-- Tipp auf einen Ferienzeitraum: Eintrag mit diesen Daten anlegen
+- Einträge aus der Liste farbig (Urlaub / Saldo / ohne)
+- Tipp auf einen Tag legt einen neuen Eintrag mit diesem Datum an
 
-### 5.4 Brückentag-Vorschläge
+Die Liste bleibt die Hauptansicht; der Kalender dient nur dem Überblick.
 
-Die App ermittelt Brückentage für 2027 (Arbeitstage zwischen Feiertag und
-Wochenende) und zeigt sie als Vorschläge. Ein Tipp übernimmt den Vorschlag als
-Eintrag mit Status *Offen* und Abdeckung *Ungeklärt*.
+## 7. Brückentag-Vorschläge
 
-Für 2027 in Hessen: Fr 07.05. (nach Christi Himmelfahrt) und Fr 28.05.
-(nach Fronleichnam).
+Die App zeigt Brückentage 2027 als Vorschläge an. Ein Tipp übernimmt den Tag
+als Eintrag in die Liste (Status Offen, Abdeckung leer).
 
-### 5.5 Einstellungen
+2027: Fr 07.05. (nach Christi Himmelfahrt), Fr 28.05. (nach Fronleichnam).
+
+## 8. Einstellungen
 
 | Einstellung | Standard |
 |---|---|
-| Urlaubsanspruch pro Jahr | 30 Tage |
+| Urlaubsanspruch | 30 Tage |
 | Sollstunden pro Tag | 8 h |
-| Aktueller Saldo (optional) | leer |
 
-Ist ein aktueller Saldo eingetragen, zeigt die Übersicht zusätzlich, ob er für
-die verplanten Saldo-Tage reicht. Ohne Eintrag wird nur der Bedarf angezeigt.
+Kein Resturlaub, kein Saldo-Stand (der Saldo ist vorab nicht bekannt; es wird
+nur gezeigt, wie viel verplant ist).
 
-Es gibt keinen Resturlaub aus dem Vorjahr.
+## 9. Datensicherung
 
-### 5.6 Datensicherung
+- Export als JSON-Datei über den Android-Teilen-Dialog
+- Import einer solchen Datei (nach Rückfrage ersetzt sie den aktuellen Stand)
 
-- Export aller Einträge und Einstellungen als JSON-Datei über den
-  Android-Teilen-Dialog (z. B. in Google Drive oder als Datei speichern)
-- Import einer solchen Datei (ersetzt nach Rückfrage den aktuellen Stand)
+## 10. Kalenderdaten
 
-## 6. Kalenderdaten
-
-### 6.1 Feiertage Hessen
-
-Werden aus dem Osterdatum berechnet (gilt damit auch für spätere Jahre):
-Neujahr, Karfreitag, Ostermontag, 1. Mai, Christi Himmelfahrt, Pfingstmontag,
-Fronleichnam, Tag der Deutschen Einheit, 1. und 2. Weihnachtsfeiertag.
-
+**Feiertage Hessen** – berechnet: Neujahr, Karfreitag, Ostermontag, 1. Mai,
+Christi Himmelfahrt, Pfingstmontag, Fronleichnam, 3. Oktober, 25./26. Dezember.
 2027 auf Werktagen: 01.01., 26.03., 29.03., 06.05., 17.05., 27.05.
-(1. Mai, 3. Oktober und Weihnachten liegen auf dem Wochenende.)
 
-### 6.2 Schulferien Hessen
+**Schulferien Hessen 2027** – fest hinterlegt aus der offiziellen Liste des
+Hessischen Kultusministeriums, beim Einpflegen gegen die Quelle geprüft.
+Nur Hintergrundinformation.
 
-Fest im Code hinterlegt, übernommen aus der offiziellen Liste des Hessischen
-Kultusministeriums. Die Daten werden beim Einpflegen gegen die Quelle geprüft.
-Schulferien sind nur Hintergrundinformation und erzeugen keinen Bedarf.
+**Kita-Konzeptionstage und Schließzeiten** – normale Einträge in der Liste.
 
-### 6.3 Kita-Schließtage
+## 11. Nicht im Umfang
 
-Konzeptionstage und Schließzeiten der Kita sind einrichtungsspezifisch und
-werden als normale Einträge angelegt.
+- Halbe Urlaubstage
+- Aufteilung eines Eintrags auf Urlaub und Saldo
+- Genehmigungen, weitere Abwesenheitsarten, Resturlaub
+- Sync, Konten, Cloud
+- Andere Bundesländer, andere Jahre, iOS
 
-## 7. Nicht im Umfang
+## 12. Umsetzungsschritte
 
-- Genehmigungs- oder Antragsprozess
-- Weitere Abwesenheitsarten (Sonderurlaub, Krankheit usw.)
-- Resturlaub und Verfallsfristen
-- Synchronisation zwischen Geräten, Konten, Cloud
-- Andere Bundesländer
-- iOS, Tablet- oder Desktop-Version
-
-## 8. Mögliche spätere Erweiterungen
-
-- Weitere Jahre (2028 ff.) mit Jahreswechsel in der App
-- Saldo-Verlauf über das Jahr
-- Szenarien vergleichen (Variante A/B)
-- Widget für den Startbildschirm
-
-## 9. Umsetzungsschritte
-
-1. Projektgerüst: Android-Projekt, Build per GitHub Actions, APK als Download
-2. Kalenderlogik: Feiertage, Arbeitstage, Schulferien 2027, Brückentage – mit Tests
-3. Datenmodell und Speicherung (Room)
-4. Übersicht und Liste
-5. Eintrag anlegen/bearbeiten inkl. Abdeckung pro Tag
-6. Jahreskalender
+1. Projektgerüst und automatischer APK-Build
+2. Kalenderlogik (Feiertage, Arbeitstage, Schulferien, Brückentage) mit Tests
+3. Datenmodell und Speicherung
+4. Liste mit Kopfbereich
+5. Eintrag anlegen / bearbeiten / löschen
+6. Kalenderansicht
 7. Einstellungen, Export/Import
 8. Feinschliff für das Pixel 10
