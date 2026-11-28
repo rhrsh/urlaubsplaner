@@ -16,7 +16,7 @@ data class Eintrag(
     val ende: LocalDate? get() = bis ?: von
 
     /** Arbeitstage des Eintrags, oder null, wenn das Datum noch nicht feststeht. */
-    val tage: Int? get() = von?.let { Arbeitstage.zaehle(it, ende!!) }
+    val tage: Double? get() = von?.let { Arbeitstage.zaehle(it, ende!!) }
 
     fun umfasst(datum: LocalDate): Boolean {
         val start = von ?: return false
@@ -26,37 +26,25 @@ data class Eintrag(
 
 data class Zusammenfassung(
     val anspruch: Int,
-    val urlaubVerplant: Int,
-    val saldoTage: Int,
+    val urlaubVerplant: Double,
+    val saldoTage: Double,
     val offeneEintraege: Int,
 ) {
-    val urlaubFrei: Int get() = anspruch - urlaubVerplant
+    val urlaubFrei: Double get() = anspruch - urlaubVerplant
     val ueberplant: Boolean get() = urlaubVerplant > anspruch
 }
 
 object Planung {
 
-    const val SALDO_MAX_TAGE = 2
     const val STANDARD_ANSPRUCH = 30
-
-    /** Saldo ist nur für kurze Einträge (höchstens 2 Arbeitstage) gedacht. */
-    fun saldoErlaubt(tage: Int?): Boolean = tage == null || tage <= SALDO_MAX_TAGE
-
-    /** Korrigiert die Abdeckung, falls Saldo bei einem zu langen Eintrag gesetzt ist. */
-    fun bereinigt(eintrag: Eintrag): Eintrag =
-        if (eintrag.abdeckung == Abdeckung.SALDO && !saldoErlaubt(eintrag.tage)) {
-            eintrag.copy(abdeckung = Abdeckung.OFFEN)
-        } else {
-            eintrag
-        }
 
     fun zusammenfassung(eintraege: List<Eintrag>, anspruch: Int): Zusammenfassung =
         Zusammenfassung(
             anspruch = anspruch,
-            urlaubVerplant = eintraege.filter { it.abdeckung == Abdeckung.URLAUB }.sumOf { it.tage ?: 0 },
-            saldoTage = eintraege.filter { it.abdeckung == Abdeckung.SALDO }.sumOf { it.tage ?: 0 },
+            urlaubVerplant = eintraege.filter { it.abdeckung == Abdeckung.URLAUB }.sumOf { it.tage ?: 0.0 },
+            saldoTage = eintraege.filter { it.abdeckung == Abdeckung.SALDO }.sumOf { it.tage ?: 0.0 },
             // Einträge, die keinen Arbeitstag kosten (z. B. nur Feiertage), gelten nicht als offen.
-            offeneEintraege = eintraege.count { it.abdeckung == Abdeckung.OFFEN && it.tage != 0 },
+            offeneEintraege = eintraege.count { it.abdeckung == Abdeckung.OFFEN && it.tage != 0.0 },
         )
 
     /**

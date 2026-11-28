@@ -25,12 +25,11 @@ class PlanViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun speichere(eintrag: Eintrag) {
-        val bereinigt = Planung.bereinigt(eintrag)
         val liste = _daten.value.eintraege
-        val neu = if (liste.any { it.id == bereinigt.id }) {
-            liste.map { if (it.id == bereinigt.id) bereinigt else it }
+        val neu = if (liste.any { it.id == eintrag.id }) {
+            liste.map { if (it.id == eintrag.id) eintrag else it }
         } else {
-            liste + bereinigt
+            liste + eintrag
         }
         aendern(_daten.value.copy(eintraege = neu))
     }
@@ -52,7 +51,7 @@ class PlanViewModel(app: Application) : AndroidViewModel(app) {
     fun pruefeImport(text: String): ImportVorschau? = runCatching {
         val daten = Speicher.ausJson(text)
         val (eintraege, uebersprungen) = Planung.nurJahr(daten.eintraege, PLANUNGSJAHR)
-        ImportVorschau(daten.copy(eintraege = eintraege.map(Planung::bereinigt)), uebersprungen)
+        ImportVorschau(daten.copy(eintraege = eintraege), uebersprungen)
     }.getOrNull()
 
     fun uebernimm(daten: Daten) {

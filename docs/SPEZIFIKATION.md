@@ -57,6 +57,10 @@ Zeiterfassung.
 - Gezählt werden Montag bis Freitag.
 - Gesetzliche Feiertage in Hessen werden automatisch abgezogen.
 - Beispiel: Ein Zeitraum von Karfreitag bis Ostermontag kostet 0 Tage.
+- **Firmenregel 24.12. und 31.12.:** Fallen sie auf einen Werktag, zählen sie
+  als **halber Tag** (0,5 Urlaub bzw. 0,5 Saldo). Der 1. und 2. Weihnachtsfeiertag
+  sind gesetzliche Feiertage und kosten nichts.
+  Beispiel 2027: Do 23.12. bis Fr 31.12. = 1 + 0,5 + 4 + 0,5 = 6 Tage.
 - Einträge ohne Datum haben keine Tageszahl (Anzeige „?“) und zählen nicht mit.
 
 ### 4.3 Abdeckung
@@ -65,10 +69,6 @@ Zeiterfassung.
 - **Urlaub**: Die Tage zählen gegen den Urlaubsanspruch.
 - **Saldo**: Die Tage werden als Saldo-Tage gezählt. Es werden keine Stunden
   erfasst; die Stunden stehen im Zeiterfassungssystem.
-  Saldo ist nur für Einträge mit **höchstens 2 Arbeitstagen** wählbar.
-  Bei längeren Einträgen ist die Option ausgegraut, mit kurzem Hinweis.
-  Wird ein Saldo-Eintrag nachträglich auf mehr als 2 Tage verlängert,
-  springt die Abdeckung auf Offen und es erscheint ein Hinweis.
 - **Offen**: Zählt nirgends mit. Für noch nicht entschiedene Einträge oder
   Tage, die jemand anderes abdeckt.
 
@@ -151,9 +151,9 @@ Einträge angelegt.
 ## 11. Nicht im Umfang
 
 - Status (fix/unsicher) für Einträge
+- Halbe Tage außer am 24.12. und 31.12.
 - Filter in der Liste
 - Stunden, Sollarbeitszeit, Saldo-Stand
-- Halbe Urlaubstage
 - Aufteilung eines Eintrags auf Urlaub und Saldo
 - Genehmigungen, weitere Abwesenheitsarten, Resturlaub
 - Sync, Konten, Cloud

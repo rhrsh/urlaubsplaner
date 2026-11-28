@@ -21,7 +21,22 @@ object Arbeitstage {
             .toList()
     }
 
-    fun zaehle(von: LocalDate, bis: LocalDate): Int = liste(von, bis).size
+    /**
+     * Firmenregel: Am 24.12. und 31.12. ist ein halber Tag Urlaub oder Saldo
+     * zu nehmen – diese Tage zählen daher nur halb.
+     */
+    fun istHalberTag(datum: LocalDate): Boolean =
+        datum.monthValue == 12 && (datum.dayOfMonth == 24 || datum.dayOfMonth == 31)
+
+    /** Wie viel ein Tag kostet: 0 (frei), 0,5 (24.12./31.12.) oder 1. */
+    fun gewicht(datum: LocalDate): Double = when {
+        !istArbeitstag(datum) -> 0.0
+        istHalberTag(datum) -> 0.5
+        else -> 1.0
+    }
+
+    /** Benötigte Urlaubs- bzw. Saldo-Tage von [von] bis einschließlich [bis]. */
+    fun zaehle(von: LocalDate, bis: LocalDate): Double = liste(von, bis).sumOf(::gewicht)
 }
 
 data class Brueckentag(val datum: LocalDate, val anlass: String)

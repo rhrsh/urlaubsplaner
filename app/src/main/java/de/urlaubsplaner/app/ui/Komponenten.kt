@@ -49,15 +49,15 @@ fun Modifier.gestrichelt(farbe: Color, radius: Dp = 10.dp): Modifier = drawBehin
 fun Kopfzeile(z: Zusammenfassung, modifier: Modifier = Modifier) {
     val f = planFarben()
     val urlaubFarbe = if (z.ueberplant) f.warnung else f.urlaub
-    val freiText = if (z.ueberplant) "${-z.urlaubFrei} zu viel" else "${z.urlaubFrei} frei"
+    val freiText = if (z.ueberplant) "${tageText(-z.urlaubFrei)} zu viel" else "${tageText(z.urlaubFrei)} frei"
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Kachel("Urlaub", "${z.urlaubVerplant}/${z.anspruch} · $freiText", urlaubFarbe, 1.5f)
-        Kachel("Saldo", if (z.saldoTage == 1) "1 Tag" else "${z.saldoTage} Tage", f.saldo, 1f)
+        Kachel("Urlaub", "${tageText(z.urlaubVerplant)}/${z.anspruch} · $freiText", urlaubFarbe, 1.5f)
+        Kachel("Saldo", tageMitEinheit(z.saldoTage), f.saldo, 1f)
         Kachel("Offen", "${z.offeneEintraege}", f.offen, 0.8f)
     }
 }
@@ -85,16 +85,16 @@ private fun RowScope.Kachel(label: String, wert: String, farbe: Farbpaar, gewich
 }
 
 @Composable
-fun AbdeckungsPille(tage: Int?, abdeckung: Abdeckung) {
+fun AbdeckungsPille(tage: Double?, abdeckung: Abdeckung) {
     val f = planFarben()
     val form = RoundedCornerShape(10.dp)
     val (farbe, label) = when {
-        tage == 0 -> f.offen to "Tage"
+        tage == 0.0 -> f.offen to "Tage"
         abdeckung == Abdeckung.URLAUB -> f.urlaub to "Urlaub"
         abdeckung == Abdeckung.SALDO -> f.saldo to "Saldo"
         else -> f.offen to "offen"
     }
-    val gestrichelt = abdeckung == Abdeckung.OFFEN && tage != 0
+    val gestrichelt = abdeckung == Abdeckung.OFFEN && tage != 0.0
     val basis = if (gestrichelt) {
         Modifier.gestrichelt(f.offen.stark.copy(alpha = 0.6f))
     } else {
@@ -102,7 +102,7 @@ fun AbdeckungsPille(tage: Int?, abdeckung: Abdeckung) {
     }
     Text(
         text = buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp)) { append(tage?.toString() ?: "?") }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp)) { append(tage?.let(::tageText) ?: "?") }
             append(" ")
             append(label)
         },

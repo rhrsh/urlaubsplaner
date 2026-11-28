@@ -18,11 +18,17 @@ fun kurz(datum: LocalDate): String =
 /** z. B. "Fr 26.03.2027" */
 fun lang(datum: LocalDate): String = kurz(datum) + datum.year
 
+/** Tageszahl mit Komma, z. B. "6", "0,5", "5,5". */
+fun tageText(tage: Double): String =
+    if (tage % 1.0 == 0.0) tage.toLong().toString() else tage.toString().replace('.', ',')
+
+fun tageMitEinheit(tage: Double): String = tageText(tage) + if (tage == 1.0) " Tag" else " Tage"
+
 fun zeitraum(eintrag: Eintrag): String {
     val von = eintrag.von ?: return "Datum noch nicht bekannt"
     val bis = eintrag.ende!!
     val text = if (bis == von) kurz(von) else "${kurz(von)} – ${kurz(bis)}"
-    return if (eintrag.tage == 0) "$text · nur Feiertage/Wochenende" else text
+    return if (eintrag.tage == 0.0) "$text · nur Feiertage/Wochenende" else text
 }
 
 fun monatsname(monat: Month): String = monat.getDisplayName(TextStyle.FULL_STANDALONE, Locale.GERMAN)

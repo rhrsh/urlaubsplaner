@@ -34,7 +34,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,9 +44,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import de.urlaubsplaner.app.PLANUNGSJAHR
 import de.urlaubsplaner.kalender.Abdeckung
+import de.urlaubsplaner.kalender.Arbeitstage
 import de.urlaubsplaner.kalender.Eintrag
 import de.urlaubsplaner.kalender.FeiertageHessen
-import de.urlaubsplaner.kalender.Planung
 import de.urlaubsplaner.kalender.SchulferienHessen
 import java.time.LocalDate
 
@@ -69,12 +68,6 @@ fun EintragSheet(
 
     val entwurf = start.copy(titel = titel.trim(), von = von, bis = bis, abdeckung = abdeckung, notiz = notiz.trim())
     val tage = entwurf.tage
-    val saldoMoeglich = Planung.saldoErlaubt(tage)
-
-    // Wird ein Saldo-Eintrag zu lang, springt die Abdeckung auf Offen.
-    LaunchedEffect(saldoMoeglich) {
-        if (!saldoMoeglich && abdeckung == Abdeckung.SALDO) abdeckung = Abdeckung.OFFEN
-    }
 
     ModalBottomSheet(
         onDismissRequest = onSchliessen,
@@ -140,18 +133,9 @@ fun EintragSheet(
                     SegmentedButton(
                         selected = abdeckung == wert,
                         onClick = { abdeckung = wert },
-                        enabled = wert != Abdeckung.SALDO || saldoMoeglich,
                         shape = SegmentedButtonDefaults.itemShape(index = i, count = optionen.size),
                     ) { Text(label) }
                 }
-            }
-            if (!saldoMoeglich) {
-                Text(
-                    "Saldo nur für 1–2 Tage am Stück möglich.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, top = 6.dp),
-                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -184,14 +168,16 @@ fun EintragSheet(
     }
 }
 
-private fun infoText(von: LocalDate?, ende: LocalDate?, tage: Int?): String {
+private fun infoText(von: LocalDate?, ende: LocalDate?, tage: Double?): String {
     if (von == null || ende == null || tage == null) return "Ohne Datum – zählt noch nicht mit."
-    val teile = mutableListOf(if (tage == 1) "1 Arbeitstag" else "$tage Arbeitstage")
+    val teile = mutableListOf(tageText(tage) + if (tage == 1.0) " Arbeitstag" else " Arbeitstage")
     val feiertage = generateSequence(von) { it.plusDays(1) }
         .takeWhile { !it.isAfter(ende) }
         .mapNotNull { FeiertageHessen.name(it) }
         .toList()
     if (feiertage.isNotEmpty()) teile += "Feiertag: " + feiertage.joinToString()
+    val halbe = Arbeitstage.liste(von, ende).filter(Arbeitstage::istHalberTag)
+    if (halbe.isNotEmpty()) teile += halbe.joinToString(" und ") { kurz(it) } + " zählt halb"
     val ferien = SchulferienHessen.imZeitraum(von, ende)
     if (ferien.isNotEmpty()) teile += "in den " + ferien.joinToString { it.name }
     return teile.joinToString(" · ")
