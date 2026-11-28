@@ -22,3 +22,9 @@ captures/
 .externalNativeBuild/
 .cxx/
 .DS_Store
+
+# Ausnahme: fester Signaturschlüssel nur für private Updates der App (kein Geheimnis)
+!app/signatur/debug.keystore
+
+# Sicherungen der App
+urlaubsplaner-sicherung*.json

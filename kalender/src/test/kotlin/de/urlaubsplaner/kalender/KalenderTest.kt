@@ -1,0 +1,103 @@
+package de.urlaubsplaner.kalender
+
+import java.time.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class KalenderTest {
+
+    private fun d(t: Int, m: Int, j: Int = 2027) = LocalDate.of(j, m, t)
+
+    @Test
+    fun ostersonntag() {
+        assertEquals(d(28, 3, 2027), FeiertageHessen.ostersonntag(2027))
+        assertEquals(d(5, 4, 2026), FeiertageHessen.ostersonntag(2026))
+        assertEquals(d(16, 4, 2028), FeiertageHessen.ostersonntag(2028))
+    }
+
+    @Test
+    fun feiertage2027() {
+        val f = FeiertageHessen.feiertage(2027).keys
+        assertEquals(
+            setOf(
+                d(1, 1), d(26, 3), d(29, 3), d(1, 5), d(6, 5), d(17, 5), d(27, 5),
+                d(3, 10), d(25, 12), d(26, 12),
+            ),
+            f,
+        )
+    }
+
+    @Test
+    fun arbeitstage() {
+        // Karfreitag bis Ostermontag: nur Feiertage und Wochenende
+        assertEquals(0, Arbeitstage.zaehle(d(26, 3), d(29, 3)))
+        // Mi 16.06. bis Mo 21.06.
+        assertEquals(4, Arbeitstage.zaehle(d(16, 6), d(21, 6)))
+        // So 18.07. bis Sa 07.08.
+        assertEquals(15, Arbeitstage.zaehle(d(18, 7), d(7, 8)))
+        // Mo 04.10. bis Fr 15.10.
+        assertEquals(10, Arbeitstage.zaehle(d(4, 10), d(15, 10)))
+        // einzelner Tag
+        assertEquals(1, Arbeitstage.zaehle(d(23, 12), d(23, 12)))
+        // Bis vor Von
+        assertEquals(0, Arbeitstage.zaehle(d(5, 1), d(4, 1)))
+    }
+
+    @Test
+    fun brueckentage2027() {
+        assertEquals(
+            listOf(d(7, 5), d(28, 5)),
+            Brueckentage.fuer(2027).map { it.datum },
+        )
+    }
+
+    @Test
+    fun schulferien() {
+        assertEquals("Sommerferien", SchulferienHessen.am(d(20, 7))?.name)
+        assertEquals("Weihnachtsferien", SchulferienHessen.am(d(5, 1))?.name)
+        assertNull(SchulferienHessen.am(d(1, 6)))
+    }
+
+    @Test
+    fun saldoRegel() {
+        assertTrue(Planung.saldoErlaubt(1))
+        assertTrue(Planung.saldoErlaubt(2))
+        assertTrue(Planung.saldoErlaubt(null))
+        assertFalse(Planung.saldoErlaubt(3))
+
+        val lang = Eintrag("1", "Lang", d(14, 6), d(18, 6), Abdeckung.SALDO)
+        assertEquals(Abdeckung.OFFEN, Planung.bereinigt(lang).abdeckung)
+        val kurz = Eintrag("2", "Kurz", d(7, 5), null, Abdeckung.SALDO)
+        assertEquals(Abdeckung.SALDO, Planung.bereinigt(kurz).abdeckung)
+    }
+
+    @Test
+    fun zusammenfassung() {
+        val liste = listOf(
+            Eintrag("a", "Ostern", d(26, 3), d(29, 3)),
+            Eintrag("b", "Brücke", d(7, 5), abdeckung = Abdeckung.SALDO),
+            Eintrag("c", "Sommer", d(18, 7), d(7, 8), Abdeckung.URLAUB),
+            Eintrag("d", "Ohne Datum"),
+            Eintrag("e", "Kita zu", d(12, 3)),
+        )
+        val z = Planung.zusammenfassung(liste, 30)
+        assertEquals(15, z.urlaubVerplant)
+        assertEquals(15, z.urlaubFrei)
+        assertEquals(1, z.saldoTage)
+        assertEquals(2, z.offeneEintraege)
+        assertFalse(z.ueberplant)
+    }
+
+    @Test
+    fun sortierung() {
+        val liste = listOf(
+            Eintrag("1", "Ohne"),
+            Eintrag("2", "Sommer", d(18, 7)),
+            Eintrag("3", "Ostern", d(26, 3)),
+        )
+        assertEquals(listOf("Ostern", "Sommer", "Ohne"), Planung.sortiert(liste).map { it.titel })
+    }
+}

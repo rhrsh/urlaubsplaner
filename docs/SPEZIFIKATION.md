@@ -24,7 +24,7 @@ Zeiterfassung.
 |---|---|
 | Plattform | Native Android-App, optimiert für Google Pixel 10 |
 | Technik | Kotlin, Jetpack Compose, Material 3 |
-| Datenhaltung | Nur lokal auf dem Gerät (Room-Datenbank) |
+| Datenhaltung | Nur lokal auf dem Gerät (JSON-Datei im privaten App-Speicher) |
 | Verteilung | APK, gebaut per GitHub Actions, manuell installiert |
 | Bundesland | Hessen, fest hinterlegt |
 | Planungsjahr | 2027 |
@@ -131,9 +131,20 @@ Kein Resturlaub, keine Sollstunden, kein Saldo-Stand.
 Christi Himmelfahrt, Pfingstmontag, Fronleichnam, 3. Oktober, 25./26. Dezember.
 2027 auf Werktagen: 01.01., 26.03., 29.03., 06.05., 17.05., 27.05.
 
-**Schulferien Hessen 2027** – fest hinterlegt aus der offiziellen Liste des
-Hessischen Kultusministeriums, beim Einpflegen gegen die Quelle geprüft.
+**Schulferien Hessen 2027** – fest hinterlegt (Quelle: Hessisches
+Kultusministerium, übernommen aus übereinstimmenden Ferienübersichten).
 Nur Hintergrundinformation.
+
+| Ferien | Zeitraum |
+|---|---|
+| Weihnachtsferien 2026/27 | 23.12.2026 – 12.01.2027 |
+| Osterferien | 22.03. – 02.04.2027 |
+| Sommerferien | 28.06. – 06.08.2027 |
+| Herbstferien | 04.10. – 16.10.2027 |
+| Weihnachtsferien 2027/28 | 23.12.2027 – 11.01.2028 |
+
+Bewegliche Ferientage legt jede Schule selbst fest; sie werden bei Bedarf als
+Einträge angelegt.
 
 **Kita-Konzeptionstage und Schließzeiten** – normale Einträge in der Liste.
 
@@ -152,7 +163,7 @@ Nur Hintergrundinformation.
 
 1. Projektgerüst und automatischer APK-Build
 2. Kalenderlogik (Feiertage, Arbeitstage, Schulferien, Brückentage) mit Tests
-3. Datenmodell und Speicherung
+3. Datenmodell und Speicherung (JSON)
 4. Liste mit Kopfzeile
 5. Eintrag anlegen / bearbeiten / löschen
 6. Kalenderansicht
