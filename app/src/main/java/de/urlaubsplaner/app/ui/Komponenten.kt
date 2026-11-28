@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.urlaubsplaner.kalender.Abdeckung
 import de.urlaubsplaner.kalender.Eintrag
+import de.urlaubsplaner.kalender.Planung
 import de.urlaubsplaner.kalender.Zusammenfassung
 
 /** Gestrichelter Rahmen mit abgerundeten Ecken. */
@@ -57,7 +59,7 @@ fun Kopfzeile(z: Zusammenfassung, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Kachel("Urlaub", "${tageText(z.urlaubVerplant)}/${z.anspruch} · $freiText", urlaubFarbe, 1.5f)
-        Kachel("Saldo", tageMitEinheit(z.saldoTage), f.saldo, 1f)
+        Kachel("Saldo", saldoText(z.saldoStunden), f.saldo, 1f)
         Kachel("Offen", "${z.offeneEintraege}", f.offen, 0.8f)
     }
 }
@@ -92,7 +94,14 @@ fun AbdeckungsPille(tage: Double?, abdeckung: Abdeckung) {
         tage == 0.0 -> f.offen to "Tage"
         abdeckung == Abdeckung.URLAUB -> f.urlaub to "Urlaub"
         abdeckung == Abdeckung.SALDO -> f.saldo to "Saldo"
+        abdeckung == Abdeckung.ABGEDECKT -> f.abgedeckt to "abgedeckt"
         else -> f.offen to "offen"
+    }
+    // Saldo wird in Stunden angezeigt (8 h pro Tag), alles andere in Tagen.
+    val zahl = when {
+        tage == null -> "?"
+        abdeckung == Abdeckung.SALDO && tage != 0.0 -> saldoText(tage * Planung.STUNDEN_PRO_TAG)
+        else -> tageText(tage)
     }
     val gestrichelt = abdeckung == Abdeckung.OFFEN && tage != 0.0
     val basis = if (gestrichelt) {
@@ -102,7 +111,7 @@ fun AbdeckungsPille(tage: Double?, abdeckung: Abdeckung) {
     }
     Text(
         text = buildAnnotatedString {
-            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp)) { append(tage?.let(::tageText) ?: "?") }
+            withStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp)) { append(zahl) }
             append(" ")
             append(label)
         },
@@ -131,7 +140,15 @@ fun EintragZeile(eintrag: Eintrag, onKlick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    zeitraum(eintrag),
+                    buildAnnotatedString {
+                        append(zeitraum(eintrag))
+                        if (eintrag.notiz.isNotBlank()) {
+                            append(" · ")
+                            withStyle(SpanStyle(fontStyle = FontStyle.Italic, color = MaterialTheme.colorScheme.tertiary)) {
+                                append(eintrag.notiz.lines().first())
+                            }
+                        }
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

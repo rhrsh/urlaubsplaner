@@ -22,6 +22,7 @@ data class Farbpaar(val stark: Color, val hell: Color, val aufStark: Color)
 data class PlanFarben(
     val urlaub: Farbpaar,
     val saldo: Farbpaar,
+    val abgedeckt: Farbpaar,
     val offen: Farbpaar,
     val ferien: Color,
     val feiertag: Color,
@@ -30,6 +31,7 @@ data class PlanFarben(
     fun fuer(abdeckung: Abdeckung): Farbpaar = when (abdeckung) {
         Abdeckung.URLAUB -> urlaub
         Abdeckung.SALDO -> saldo
+        Abdeckung.ABGEDECKT -> abgedeckt
         Abdeckung.OFFEN -> offen
     }
 }
@@ -37,6 +39,7 @@ data class PlanFarben(
 private val hell = PlanFarben(
     urlaub = Farbpaar(Color(0xFF2E7D5B), Color(0xFFC8ECD9), Color.White),
     saldo = Farbpaar(Color(0xFFB8621B), Color(0xFFFFDCC2), Color.White),
+    abgedeckt = Farbpaar(Color(0xFF3F5AA9), Color(0xFFDCE3FF), Color.White),
     offen = Farbpaar(Color(0xFF79747E), Color(0xFFE7E0EC), Color.White),
     ferien = Color(0xFFFFF3C4),
     feiertag = Color(0xFFC62828),
@@ -46,6 +49,7 @@ private val hell = PlanFarben(
 private val dunkel = PlanFarben(
     urlaub = Farbpaar(Color(0xFF8BD8B0), Color(0xFF1E4D38), Color(0xFF00210F)),
     saldo = Farbpaar(Color(0xFFFFB77C), Color(0xFF5A3410), Color(0xFF2E1500)),
+    abgedeckt = Farbpaar(Color(0xFFB4C5FF), Color(0xFF283E7A), Color(0xFF00174B)),
     offen = Farbpaar(Color(0xFFCAC4D0), Color(0xFF3A3640), Color(0xFF1D1B20)),
     ferien = Color(0xFF3F3A1E),
     feiertag = Color(0xFFFF8A80),

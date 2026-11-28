@@ -9,9 +9,8 @@ wie eine Tabelle, nur mit automatischer Tagesberechnung.
 
 Ablauf:
 1. Freie Tage oder Zeiträume in die Liste eintragen.
-2. Zu jedem Eintrag festlegen, wie er abgedeckt wird: **Urlaub**, **Saldo**
-   oder **Offen** (noch nicht entschieden oder z. B. von jemand anderem
-   abgedeckt).
+2. Zu jedem Eintrag festlegen, wie er abgedeckt wird: **Urlaub**, **Saldo**,
+   **Abgedeckt** (jemand anderes übernimmt) oder **Offen** (noch nicht entschieden).
 3. Oben steht immer, wie viel Urlaub verplant ist, wie viele Tage über Saldo
    laufen und wie viele Einträge noch offen sind.
 
@@ -49,7 +48,7 @@ Zeiterfassung.
 | Titel | ja | Freitext |
 | Von / Bis | nein | Ein Tag oder Zeitraum. Darf leer bleiben, solange das Datum noch nicht feststeht. |
 | Tage | – | Automatisch berechnet aus Von/Bis |
-| Abdeckung | ja | **Urlaub**, **Saldo** oder **Offen** (Standard: Offen) |
+| Abdeckung | ja | **Urlaub**, **Saldo**, **Abgedeckt** oder **Offen** (Standard: Offen) |
 | Notiz | nein | Freitext |
 
 ### 4.2 Tagesberechnung
@@ -69,15 +68,19 @@ Zeiterfassung.
 - **Urlaub**: Die Tage zählen gegen den Urlaubsanspruch.
 - **Saldo**: Die Tage werden als Saldo-Tage gezählt. Es werden keine Stunden
   erfasst; die Stunden stehen im Zeiterfassungssystem.
-- **Offen**: Zählt nirgends mit. Für noch nicht entschiedene Einträge oder
-  Tage, die jemand anderes abdeckt.
+- **Abgedeckt**: Jemand anderes übernimmt (z. B. Betreuung durch die Partnerin).
+  Kostet nichts und zählt nicht als offen. Wer, steht in der Notiz.
+- **Offen**: Noch nicht entschieden. Zählt in der Kopfzeile als offen.
 
 ### 4.4 Darstellung
 
 - Chronologisch sortiert; Einträge ohne Datum in eigenem Abschnitt am Ende.
 - Kompakte Zeilen: links Titel und Zeitraum, rechts ein farbiges Kennzeichen
   mit Tageszahl und Abdeckung (grün = Urlaub, orange = Saldo,
-  gestrichelt grau = Offen).
+  blau = Abgedeckt, gestrichelt grau = Offen). Saldo zeigt Stunden (−8 h),
+  Urlaub Tage.
+- Eine Notiz erscheint kursiv hinter dem Datum, z. B. „Fr 12.03. · *Betreuung
+  durch Partnerin*“; lange Notizen werden abgeschnitten.
 - Ziel: möglichst viele Einträge ohne Scrollen sichtbar.
 - Tipp auf eine Zeile öffnet das Bearbeiten-Blatt; „+“ legt einen Eintrag an.
 
@@ -88,7 +91,7 @@ Eine einzige Zeile mit drei Feldern:
 | Feld | Beispiel |
 |---|---|
 | Urlaub | „Urlaub 24/30 · 6 frei“ |
-| Saldo | „Saldo 2 Tage“ |
+| Saldo | „Saldo −36 h“ (8 h pro Tag, 4 h am 24.12./31.12.) |
 | Offen | „Offen 3“ (Anzahl Einträge) |
 
 Ist mehr Urlaub verplant als vorhanden, wird das Urlaubsfeld rot.

@@ -210,6 +210,7 @@ private fun Legende() {
         LegendenPunkt(f.ferien, "Schulferien")
         LegendenPunkt(f.urlaub.stark, "Urlaub")
         LegendenPunkt(f.saldo.stark, "Saldo")
+        LegendenPunkt(f.abgedeckt.stark, "Abgedeckt")
         LegendenPunkt(f.offen.stark, "Offen")
         LegendenPunkt(Color.Transparent, "Feiertag", rand = f.feiertag)
     }

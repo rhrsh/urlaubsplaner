@@ -24,6 +24,9 @@ fun tageText(tage: Double): String =
 
 fun tageMitEinheit(tage: Double): String = tageText(tage) + if (tage == 1.0) " Tag" else " Tage"
 
+/** Saldo als Stunden, z. B. "−8 h", "−4 h", "0 h". */
+fun saldoText(stunden: Double): String = if (stunden == 0.0) "0 h" else "−${tageText(stunden)} h"
+
 fun zeitraum(eintrag: Eintrag): String {
     val von = eintrag.von ?: return "Datum noch nicht bekannt"
     val bis = eintrag.ende!!

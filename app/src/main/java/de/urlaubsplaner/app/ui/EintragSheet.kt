@@ -127,15 +127,34 @@ fun EintragSheet(
 
             Spacer(Modifier.height(16.dp))
             Text("Abdeckung", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(bottom = 6.dp))
-            val optionen = listOf(Abdeckung.URLAUB to "Urlaub", Abdeckung.SALDO to "Saldo", Abdeckung.OFFEN to "Offen")
+            val optionen = listOf(
+                Abdeckung.URLAUB to "Urlaub",
+                Abdeckung.SALDO to "Saldo",
+                Abdeckung.ABGEDECKT to "Abgedeckt",
+                Abdeckung.OFFEN to "Offen",
+            )
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 optionen.forEachIndexed { i, (wert, label) ->
                     SegmentedButton(
                         selected = abdeckung == wert,
                         onClick = { abdeckung = wert },
                         shape = SegmentedButtonDefaults.itemShape(index = i, count = optionen.size),
-                    ) { Text(label) }
+                        icon = {},
+                    ) { Text(label, maxLines = 1, softWrap = false) }
                 }
+            }
+            val abdeckungsHinweis = when (abdeckung) {
+                Abdeckung.SALDO -> tage?.let { "Saldo: " + saldoText(it * de.urlaubsplaner.kalender.Planung.STUNDEN_PRO_TAG) }
+                Abdeckung.ABGEDECKT -> "Jemand anderes übernimmt – kostet nichts, zählt nicht als offen. Wer, kannst du in der Notiz festhalten."
+                else -> null
+            }
+            if (abdeckungsHinweis != null) {
+                Text(
+                    abdeckungsHinweis,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -143,6 +162,7 @@ fun EintragSheet(
                 value = notiz,
                 onValueChange = { notiz = it },
                 label = { Text("Notiz (optional)") },
+                placeholder = { Text("z. B. Betreuung durch Partnerin") },
                 modifier = Modifier.fillMaxWidth(),
             )
 

@@ -120,4 +120,19 @@ class KalenderTest {
         val z = Planung.zusammenfassung(listOf(lang), 30)
         assertEquals(5.0, z.saldoTage)
     }
+
+    @Test
+    fun abgedecktUndSaldoStunden() {
+        val liste = listOf(
+            Eintrag("a", "Kita zu", d(11, 3), d(12, 3), Abdeckung.ABGEDECKT, "via Partnerin"),
+            Eintrag("b", "Brücke", d(7, 5), abdeckung = Abdeckung.SALDO),
+            Eintrag("c", "Heiligabend", d(24, 12), abdeckung = Abdeckung.SALDO),
+            Eintrag("d", "Offen", d(1, 6)),
+        )
+        val z = Planung.zusammenfassung(liste, 30)
+        assertEquals(0.0, z.urlaubVerplant)
+        assertEquals(1.5, z.saldoTage)
+        assertEquals(12.0, z.saldoStunden)
+        assertEquals(1, z.offeneEintraege)
+    }
 }

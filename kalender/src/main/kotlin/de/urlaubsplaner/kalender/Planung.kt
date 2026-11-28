@@ -2,7 +2,11 @@ package de.urlaubsplaner.kalender
 
 import java.time.LocalDate
 
-enum class Abdeckung { URLAUB, SALDO, OFFEN }
+/**
+ * Wie ein Eintrag abgedeckt wird. ABGEDECKT: jemand anderes übernimmt
+ * (z. B. Betreuung durch die Partnerin) – kostet nichts und ist nicht offen.
+ */
+enum class Abdeckung { URLAUB, SALDO, ABGEDECKT, OFFEN }
 
 data class Eintrag(
     val id: String,
@@ -31,12 +35,14 @@ data class Zusammenfassung(
     val offeneEintraege: Int,
 ) {
     val urlaubFrei: Double get() = anspruch - urlaubVerplant
+    val saldoStunden: Double get() = saldoTage * Planung.STUNDEN_PRO_TAG
     val ueberplant: Boolean get() = urlaubVerplant > anspruch
 }
 
 object Planung {
 
     const val STANDARD_ANSPRUCH = 30
+    const val STUNDEN_PRO_TAG = 8
 
     fun zusammenfassung(eintraege: List<Eintrag>, anspruch: Int): Zusammenfassung =
         Zusammenfassung(
