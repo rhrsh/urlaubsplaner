@@ -8,13 +8,15 @@ Eine persönliche Android-App, die das Urlaubsjahr als **eine Liste** plant –
 wie eine Tabelle, nur mit automatischer Tagesberechnung.
 
 Ablauf:
-1. Freie Tage oder Zeiträume in die Liste eintragen (geplant oder nur angedacht).
-2. Später zu jedem Eintrag festlegen, ob er mit **Urlaub** oder **Saldo**
-   abgedeckt wird – oder ohne Angabe bleibt (z. B. wenn jemand anderes den Tag
-   übernimmt).
-3. Oben steht immer, wie viel Urlaub und Saldo verplant ist.
+1. Freie Tage oder Zeiträume in die Liste eintragen.
+2. Zu jedem Eintrag festlegen, wie er abgedeckt wird: **Urlaub**, **Saldo**
+   oder **Offen** (noch nicht entschieden oder z. B. von jemand anderem
+   abgedeckt).
+3. Oben steht immer, wie viel Urlaub verplant ist, wie viele Tage über Saldo
+   laufen und wie viele Einträge noch offen sind.
 
-Reines Planungswerkzeug: keine Genehmigungen, keine Konten, kein Server.
+Reines Planungswerkzeug: keine Genehmigungen, keine Konten, kein Server, keine
+Zeiterfassung.
 
 ## 2. Rahmenbedingungen
 
@@ -46,9 +48,8 @@ Reines Planungswerkzeug: keine Genehmigungen, keine Konten, kein Server.
 |---|---|---|
 | Titel | ja | Freitext |
 | Von / Bis | nein | Ein Tag oder Zeitraum. Darf leer bleiben, solange das Datum noch nicht feststeht. |
-| Tage | – | Automatisch berechnet aus Von/Bis. Ohne Datum: von Hand schätzbar. |
-| Status | ja | **Offen** (angedacht) oder **Fix** (steht fest). Standard: Offen |
-| Abdeckung | nein | **Urlaub**, **Saldo** oder leer |
+| Tage | – | Automatisch berechnet aus Von/Bis |
+| Abdeckung | ja | **Urlaub**, **Saldo** oder **Offen** (Standard: Offen) |
 | Notiz | nein | Freitext |
 
 ### 4.2 Tagesberechnung
@@ -56,45 +57,58 @@ Reines Planungswerkzeug: keine Genehmigungen, keine Konten, kein Server.
 - Gezählt werden Montag bis Freitag.
 - Gesetzliche Feiertage in Hessen werden automatisch abgezogen.
 - Beispiel: Ein Zeitraum von Karfreitag bis Ostermontag kostet 0 Tage.
+- Einträge ohne Datum haben keine Tageszahl (Anzeige „?“) und zählen nicht mit.
 
 ### 4.3 Abdeckung
 
-- Die Abdeckung gilt für den ganzen Eintrag.
+- Gilt für den ganzen Eintrag.
 - **Urlaub**: Die Tage zählen gegen den Urlaubsanspruch.
-- **Saldo**: Die Tage zählen als Saldoabbau (Tage × 8 h).
-- **Leer**: Der Eintrag zählt nirgends mit. Passt für noch nicht entschiedene
-  Einträge oder für Tage, die jemand anderes abdeckt.
+- **Saldo**: Die Tage werden als Saldo-Tage gezählt. Es werden keine Stunden
+  erfasst; die Stunden stehen im Zeiterfassungssystem.
+  Saldo ist nur für Einträge mit **höchstens 2 Arbeitstagen** wählbar.
+  Bei längeren Einträgen ist die Option ausgegraut, mit kurzem Hinweis.
+  Wird ein Saldo-Eintrag nachträglich auf mehr als 2 Tage verlängert,
+  springt die Abdeckung auf Offen und es erscheint ein Hinweis.
+- **Offen**: Zählt nirgends mit. Für noch nicht entschiedene Einträge oder
+  Tage, die jemand anderes abdeckt.
 
 ### 4.4 Darstellung
 
-- Chronologisch sortiert; Einträge ohne Datum stehen am Ende.
-- Pro Zeile: Titel, Zeitraum, Tage, Status, Abdeckung.
-- Status *Offen* wird optisch dezenter dargestellt als *Fix*.
+- Chronologisch sortiert; Einträge ohne Datum in eigenem Abschnitt am Ende.
+- Kompakte Zeilen: links Titel und Zeitraum, rechts ein farbiges Kennzeichen
+  mit Tageszahl und Abdeckung (grün = Urlaub, orange = Saldo,
+  gestrichelt grau = Offen).
+- Ziel: möglichst viele Einträge ohne Scrollen sichtbar.
+- Tipp auf eine Zeile öffnet das Bearbeiten-Blatt; „+“ legt einen Eintrag an.
 
-## 5. Kopfbereich über der Liste
+## 5. Kopfzeile über der Liste
 
-| Anzeige | Beispiel |
+Eine einzige Zeile mit drei Feldern:
+
+| Feld | Beispiel |
 |---|---|
-| Urlaub | „24 von 30 verplant · 6 übrig“ (davon x Fix, y Offen) |
-| Saldo | „3 Tage · 24 h“ |
-| Ohne Abdeckung | „2 Einträge ohne Angabe“ |
+| Urlaub | „Urlaub 24/30 · 6 frei“ |
+| Saldo | „Saldo 2 Tage“ |
+| Offen | „Offen 3“ (Anzahl Einträge) |
 
-Warnung, wenn mehr Urlaub verplant ist als der Anspruch hergibt.
+Ist mehr Urlaub verplant als vorhanden, wird das Urlaubsfeld rot.
+
+Darunter Filter: Alle · Urlaub · Saldo · Offen.
 
 ## 6. Kalender (Zusatzansicht)
 
 - Monatsansicht, durch 2027 wischbar
 - Schulferien Hessen als dezenter Hintergrund
 - Feiertage Hessen markiert
-- Einträge aus der Liste farbig (Urlaub / Saldo / ohne)
+- Einträge farbig nach Abdeckung
 - Tipp auf einen Tag legt einen neuen Eintrag mit diesem Datum an
 
-Die Liste bleibt die Hauptansicht; der Kalender dient nur dem Überblick.
+Die Liste bleibt die Hauptansicht.
 
 ## 7. Brückentag-Vorschläge
 
 Die App zeigt Brückentage 2027 als Vorschläge an. Ein Tipp übernimmt den Tag
-als Eintrag in die Liste (Status Offen, Abdeckung leer).
+als Eintrag in die Liste (Abdeckung Offen).
 
 2027: Fr 07.05. (nach Christi Himmelfahrt), Fr 28.05. (nach Fronleichnam).
 
@@ -103,10 +117,8 @@ als Eintrag in die Liste (Status Offen, Abdeckung leer).
 | Einstellung | Standard |
 |---|---|
 | Urlaubsanspruch | 30 Tage |
-| Sollstunden pro Tag | 8 h |
 
-Kein Resturlaub, kein Saldo-Stand (der Saldo ist vorab nicht bekannt; es wird
-nur gezeigt, wie viel verplant ist).
+Kein Resturlaub, keine Sollstunden, kein Saldo-Stand.
 
 ## 9. Datensicherung
 
@@ -127,6 +139,8 @@ Nur Hintergrundinformation.
 
 ## 11. Nicht im Umfang
 
+- Status (fix/unsicher) für Einträge
+- Stunden, Sollarbeitszeit, Saldo-Stand
 - Halbe Urlaubstage
 - Aufteilung eines Eintrags auf Urlaub und Saldo
 - Genehmigungen, weitere Abwesenheitsarten, Resturlaub
@@ -138,7 +152,7 @@ Nur Hintergrundinformation.
 1. Projektgerüst und automatischer APK-Build
 2. Kalenderlogik (Feiertage, Arbeitstage, Schulferien, Brückentage) mit Tests
 3. Datenmodell und Speicherung
-4. Liste mit Kopfbereich
+4. Liste mit Kopfzeile und Filtern
 5. Eintrag anlegen / bearbeiten / löschen
 6. Kalenderansicht
 7. Einstellungen, Export/Import
