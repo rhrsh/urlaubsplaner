@@ -1,0 +1,24 @@
+# Persönliche Daten – niemals committen
+*.xlsx
+*.xls
+*.csv
+*.ods
+*.json.bak
+urlaubsplaner-export*.json
+backup/
+private/
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
