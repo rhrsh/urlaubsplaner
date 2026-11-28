@@ -93,7 +93,7 @@ Eine einzige Zeile mit drei Feldern:
 
 Ist mehr Urlaub verplant als vorhanden, wird das Urlaubsfeld rot.
 
-Darunter Filter: Alle · Urlaub · Saldo · Offen.
+Keine Filter – die Liste zeigt immer alle Einträge.
 
 ## 6. Kalender (Zusatzansicht)
 
@@ -140,6 +140,7 @@ Nur Hintergrundinformation.
 ## 11. Nicht im Umfang
 
 - Status (fix/unsicher) für Einträge
+- Filter in der Liste
 - Stunden, Sollarbeitszeit, Saldo-Stand
 - Halbe Urlaubstage
 - Aufteilung eines Eintrags auf Urlaub und Saldo
@@ -152,7 +153,7 @@ Nur Hintergrundinformation.
 1. Projektgerüst und automatischer APK-Build
 2. Kalenderlogik (Feiertage, Arbeitstage, Schulferien, Brückentage) mit Tests
 3. Datenmodell und Speicherung
-4. Liste mit Kopfzeile und Filtern
+4. Liste mit Kopfzeile
 5. Eintrag anlegen / bearbeiten / löschen
 6. Kalenderansicht
 7. Einstellungen, Export/Import
